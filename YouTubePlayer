@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube プレイヤー</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #ff0000;
+        }
+        button {
+            padding: 12px 24px;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #cc0000;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 アスペクト比 */
+            display: none;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .error-message {
+            color: #ff0000;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>YouTube Player</h1>
+    
+    <div class="input-group">
+        <input type="text" id="youtubeUrl" placeholder="YouTubeのURLを貼り付けてください (例: https://youtu.be/...)">
+        <button onclick="loadVideo()">再生</button>
+    </div>
+    
+    <div id="error" class="error-message">有効なYouTubeのURLを入力してください。</div>
+
+    <div id="videoWrapper" class="video-container">
+        <iframe id="player" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+</div>
+
+<script>
+    function extractVideoId(url) {
+        // 様々な形式のYouTube URLから動画IDを抽出する正規表現
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+        const match = url.match(regExp);
+        
+        return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function loadVideo() {
+        const urlInput = document.getElementById('youtubeUrl').value.trim();
+        const videoId = extractVideoId(urlInput);
+        
+        const playerFrame = document.getElementById('player');
+        const videoWrapper = document.getElementById('videoWrapper');
+        const errorDiv = document.getElementById('error');
+
+        if (videoId) {
+            // エラーを隠し、動画を表示する
+            errorDiv.style.display = 'none';
+            playerFrame.src = `https://www.youtube.com/embed/${videoId}`;
+            videoWrapper.style.display = 'block';
+        } else {
+            // 動画を隠し、エラーを表示する
+            videoWrapper.style.display = 'none';
+            playerFrame.src = '';
+            errorDiv.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
